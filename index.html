@@ -1,0 +1,848 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>أسلوب الاستثناء | شرح مبسط</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&family=Readex+Pro:wght@400;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #f5eedc;
+      --paper: #f9f3e4;
+      --ink: #1b2432;
+      --muted: #4b5565;
+      --line: #dce3eb;
+      --brand: #005f73;
+      --brand-soft: #d8f0f3;
+      --accent: #ee9b00;
+      --ok: #2a9d8f;
+      --danger: #bb3e03;
+      --radius: 18px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      color: var(--ink);
+      font-family: "Readex Pro", sans-serif;
+      background:
+        radial-gradient(circle at 15% -10%, #efe4cb 0, transparent 42%),
+        radial-gradient(circle at 90% 0%, #e9dcc0 0, transparent 38%),
+        radial-gradient(circle at 50% 100%, #f0e6d1 0, transparent 50%),
+        var(--bg);
+      min-height: 100vh;
+      line-height: 1.85;
+      padding-bottom: 54px;
+    }
+
+    .container {
+      width: min(1040px, 92vw);
+      margin: 0 auto;
+      padding: 28px 0 54px;
+    }
+
+    .hero {
+      border: 1px solid var(--line);
+      border-radius: 26px;
+      background:
+        radial-gradient(circle at 18% 12%, rgba(255, 255, 255, 0.28), transparent 42%),
+        radial-gradient(circle at 82% 88%, rgba(210, 188, 140, 0.16), transparent 46%),
+        linear-gradient(145deg, #f3e8cf, #eadcbd);
+      padding: 28px;
+      box-shadow: 0 18px 45px rgba(0, 44, 66, 0.08);
+      animation: rise 0.7s ease both;
+    }
+
+    .badge {
+      display: inline-block;
+      background: var(--brand-soft);
+      color: var(--brand);
+      border: 1px solid #a9d5dc;
+      border-radius: 999px;
+      padding: 4px 12px;
+      font-weight: 700;
+      font-size: 0.9rem;
+    }
+
+    .badge-refresh {
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    .hero-meta {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .class-level {
+      font-size: 0.92rem;
+      color: #35535f;
+      font-weight: 700;
+    }
+
+    h1,
+    h2,
+    h3 {
+      margin: 0;
+      font-family: "Cairo", sans-serif;
+      line-height: 1.3;
+    }
+
+    h1 {
+      margin-top: 10px;
+      font-size: clamp(1.9rem, 4.6vw, 3.1rem);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      background: linear-gradient(90deg, #005f73, #0a9396, #ee9b00);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    .hero p {
+      margin: 10px 0 0;
+      color: var(--muted);
+      max-width: 72ch;
+    }
+
+    h2 {
+      background: linear-gradient(90deg, #0a7086, #2a9d8f, #ca6702);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    .video-links-row {
+      margin-top: 16px;
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .video-box {
+      display: block;
+      text-align: center;
+      padding: 9px 10px;
+      border: 1px solid #b9d2d8;
+      border-radius: 12px;
+      background: linear-gradient(150deg, #fbf5e8, #efe6d1);
+      color: #0a7086;
+      font-weight: 800;
+      text-decoration: none;
+      box-shadow: 0 6px 16px rgba(8, 27, 44, 0.06);
+    }
+
+    .video-box:hover {
+      background: linear-gradient(150deg, #eef8fb, #e5f3f7);
+    }
+
+    .ticker {
+      position: relative;
+      width: 100%;
+      overflow: hidden;
+      white-space: nowrap;
+      border-top: 1px solid #b8cfd5;
+      border-bottom: 1px solid #b8cfd5;
+      height: 42px;
+      display: flex;
+      align-items: center;
+      background: linear-gradient(90deg, #dff4f7, #fff3dc);
+    }
+
+    .ticker.bottom {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      z-index: 40;
+      background: linear-gradient(90deg, #fff0d8, #d7eef3);
+    }
+
+    .ticker-track {
+      display: inline-flex;
+      gap: 24px;
+      min-width: max-content;
+      padding-inline: 12px;
+      animation: tickerMove 20s linear infinite;
+      color: #144958;
+      font-size: 0.95rem;
+      font-weight: 700;
+    }
+
+    .ticker-track span::after {
+      content: "•";
+      margin-inline-start: 24px;
+      color: #44707e;
+      opacity: 0.8;
+    }
+
+    .footer-name {
+      width: min(1040px, 92vw);
+      margin: 10px auto 10px;
+      text-align: center;
+      color: #35535f;
+      font-size: 0.98rem;
+      font-weight: 600;
+    }
+
+    .footer-name a {
+      color: #0a7086;
+      font-weight: 800;
+      text-decoration: underline;
+    }
+
+
+    .grid {
+      margin-top: 22px;
+      display: grid;
+      grid-template-columns: repeat(12, 1fr);
+      gap: 14px;
+    }
+
+    .card {
+      grid-column: span 6;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: var(--paper);
+      padding: 18px;
+      box-shadow: 0 10px 28px rgba(8, 27, 44, 0.06);
+      animation: rise 0.75s ease both;
+    }
+
+    .card:nth-child(2) { animation-delay: 80ms; }
+    .card:nth-child(3) { animation-delay: 160ms; }
+    .card:nth-child(4) { animation-delay: 240ms; }
+
+    .full {
+      grid-column: span 12;
+    }
+
+    .chips {
+      margin-top: 10px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .chip {
+      border: 1px solid var(--line);
+      background: #f8fbfc;
+      border-radius: 10px;
+      padding: 5px 10px;
+      font-size: 0.92rem;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 10px;
+      font-size: 0.96rem;
+    }
+
+    th,
+    td {
+      border: 1px solid var(--line);
+      padding: 10px;
+      text-align: right;
+      vertical-align: top;
+    }
+
+    th {
+      background: #f2f8fa;
+      color: var(--brand);
+      font-weight: 700;
+    }
+
+    .example {
+      margin-top: 10px;
+      background: #f9fcfd;
+      border: 1px dashed #b8cfd5;
+      border-radius: 12px;
+      padding: 10px 12px;
+    }
+
+    .ok { color: var(--ok); font-weight: 700; }
+    .warn { color: var(--danger); font-weight: 700; }
+
+    .quiz {
+      margin-top: 14px;
+      padding: 14px;
+      border-radius: 14px;
+      border: 1px solid #d9e8eb;
+      background: linear-gradient(160deg, #f8f1e1, #efe7d4);
+    }
+
+    .quiz-grid {
+      display: grid;
+      grid-template-columns: repeat(12, 1fr);
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    .q-item {
+      grid-column: span 6;
+      border: 1px solid #dbe7ea;
+      border-radius: 12px;
+      background: #f9f2e2;
+      padding: 12px;
+    }
+
+    .q-item p {
+      margin: 0 0 8px;
+      font-size: 0.95rem;
+    }
+
+    select,
+    button {
+      font-family: inherit;
+      font-size: 0.95rem;
+      padding: 8px 10px;
+      border-radius: 10px;
+      border: 1px solid #bcd1d7;
+      background: #fff;
+    }
+
+    button {
+      margin-right: 8px;
+      cursor: pointer;
+      background: var(--brand);
+      border-color: var(--brand);
+      color: #fff;
+      font-weight: 700;
+    }
+
+    .result {
+      margin-top: 10px;
+      font-weight: 700;
+      min-height: 1.4rem;
+    }
+
+    .flip-grid {
+      display: grid;
+      grid-template-columns: repeat(12, 1fr);
+      gap: 12px;
+      margin-top: 12px;
+    }
+
+    .flip-card {
+      grid-column: span 4;
+      perspective: 1000px;
+      min-height: 170px;
+    }
+
+    .flip-inner {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      min-height: 170px;
+      transition: transform 0.6s;
+      transform-style: preserve-3d;
+      cursor: pointer;
+    }
+
+    .flip-card.flipped .flip-inner {
+      transform: rotateY(180deg);
+    }
+
+    .flip-face {
+      position: absolute;
+      inset: 0;
+      border: 1px solid #cfe0e5;
+      border-radius: 14px;
+      padding: 14px;
+      backface-visibility: hidden;
+      box-shadow: 0 8px 20px rgba(8, 27, 44, 0.08);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      line-height: 1.7;
+    }
+
+    .flip-front {
+      background: linear-gradient(150deg, #ffffff, #f2fbfc);
+      color: #1e3c48;
+      font-weight: 700;
+    }
+
+    .flip-back {
+      background: linear-gradient(150deg, #0a7086, #2a9d8f);
+      color: #ffffff;
+      transform: rotateY(180deg);
+      font-weight: 700;
+    }
+
+    @media (max-width: 860px) {
+      .q-item {
+        grid-column: span 12;
+      }
+
+      .flip-card {
+        grid-column: span 6;
+      }
+
+      .video-links-row {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 560px) {
+      .flip-card {
+        grid-column: span 12;
+      }
+    }
+
+    .footer {
+      margin-top: 20px;
+      text-align: center;
+      color: #607082;
+      font-size: 0.92rem;
+    }
+
+    @media (max-width: 860px) {
+      .card {
+        grid-column: span 12;
+      }
+    }
+
+    @keyframes rise {
+      from {
+        opacity: 0;
+        transform: translateY(16px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @keyframes tickerMove {
+      from {
+        transform: translateX(0);
+      }
+      to {
+        transform: translateX(-50%);
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="ticker">
+    <div class="ticker-track">
+      <span>أسلوب الاستثناء بطريقة سهلة</span>
+      <span>تدريبات قصيرة تتغير يوميًا</span>
+      <span>راجع القاعدة ثم طبّق مباشرة</span>
+      <span>أسلوب الاستثناء بطريقة سهلة</span>
+      <span>تدريبات قصيرة تتغير يوميًا</span>
+      <span>راجع القاعدة ثم طبّق مباشرة</span>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <div class="hero-meta">
+        <button class="badge badge-refresh" id="refreshPageBtn" type="button">نحو عربي</button>
+        <span class="class-level">الصف الأول الثانوي - الفصل الدراسي الثاني</span>
+      </div>
+      <h1>أسلوب الاستثناء</h1>
+    </section>
+
+    <section class="grid">
+      <article class="card">
+        <h2>ما هو أسلوب الاستثناء؟</h2>
+        <p>
+          هو تركيب لغوي نُخرج به جزءًا من الحكم العام. يتكوّن غالبًا من:
+          <strong>المستثنى منه</strong> + <strong>أداة الاستثناء</strong> + <strong>المستثنى</strong>.
+        </p>
+        <div class="example">مثال: حضر الطلاب <strong>إلا خالدًا</strong>.</div>
+      </article>
+
+      <article class="card">
+        <h2>أشهر أدوات الاستثناء</h2>
+        <div class="chips">
+          <span class="chip">إلا</span>
+          <span class="chip">غير</span>
+          <span class="chip">سوى</span>
+          <span class="chip">عدا</span>
+          <span class="chip">خلا</span>
+          <span class="chip">حاشا</span>
+        </div>
+        <p>الأكثر شيوعًا في الدراسة المدرسية: <strong>إلا</strong>.</p>
+      </article>
+
+      <article class="card full">
+        <h2>حالات الاستثناء بـ "إلا"</h2>
+        <table>
+          <thead>
+            <tr>
+              <th>الحالة</th>
+              <th>الوصف</th>
+              <th>حكم المستثنى</th>
+              <th>مثال</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>تام مثبت</td>
+              <td>الجملة تامة ومثبتة (بدون نفي)</td>
+              <td><span class="warn">واجب النصب</span></td>
+              <td>حضرَ اللاعبونَ إلا لاعبًا</td>
+            </tr>
+            <tr>
+              <td>تام منفي</td>
+              <td>الجملة تامة وفيها نفي</td>
+              <td><span class="ok">يجوز النصب أو الإتباع</span></td>
+              <td>ما حضرَ اللاعبونَ إلا لاعبًا / إلا لاعبٌ</td>
+            </tr>
+            <tr>
+              <td>ناقص منفي</td>
+              <td>لا يوجد مستثنى منه ظاهر + نفي</td>
+              <td><span class="ok">يعرب حسب موقعه</span></td>
+              <td>ما حضرَ إلا لاعبٌ</td>
+            </tr>
+          </tbody>
+        </table>
+      </article>
+
+      <article class="card">
+        <h2>تمييز سريع بين الحالات</h2>
+        <p>اسأل نفسك سؤالين:</p>
+        <p>1) هل يوجد مستثنى منه مذكور؟ 2) هل في الجملة نفي؟</p>
+        <p>من الإجابتين تحدد نوع الاستثناء مباشرة.</p>
+      </article>
+
+      <article class="card full">
+        <h2>تدريبات قصيرة</h2>
+        <div class="quiz">
+          <p id="dailyLabel">اختر الإجابة الصحيحة لكل جملة:</p>
+          <div class="quiz-grid" id="quizGrid"></div>
+        </div>
+      </article>
+
+      <article class="card full">
+        <h2>بطاقات قلب للتدريب</h2>
+        <div class="quiz">
+          <p id="flipLabel">اضغط على البطاقة لترى الإجابة.</p>
+          <div class="flip-grid" id="flipGrid"></div>
+        </div>
+      </article>
+    </section>
+
+    <section class="video-links-row">
+      <a class="video-box" href="https://www.youtube.com/watch?v=iQIvSP1oMv0" target="_blank" rel="noopener noreferrer">الفيديو الأول</a>
+      <a class="video-box" href="https://www.youtube.com/watch?v=fxyPt60wYkQ" target="_blank" rel="noopener noreferrer">الفيديو الثاني</a>
+      <a class="video-box" href="https://www.youtube.com/watch?v=F3YF-JqVHqk" target="_blank" rel="noopener noreferrer">الفيديو الثالث</a>
+    </section>
+
+    <p class="footer">إعداد صفحة تعليمية مختصرة مستندة إلى محتوى فيديو شرح أسلوب الاستثناء.</p>
+  </main>
+
+  <p class="footer-name">
+    Inspired by
+    <a href="https://www.facebook.com/mohamedansary1972" target="_blank" rel="noopener noreferrer">Mohamed Ansary</a>
+  </p>
+
+  <footer class="ticker bottom">
+    <div class="ticker-track">
+      <span>النحو العربي خطوة بخطوة</span>
+      <span>أسلوب الاستثناء: تام مثبت، تام منفي، ناقص منفي</span>
+      <span>موفق في تدريبات اليوم</span>
+      <span>النحو العربي خطوة بخطوة</span>
+      <span>أسلوب الاستثناء: تام مثبت، تام منفي، ناقص منفي</span>
+      <span>موفق في تدريبات اليوم</span>
+    </div>
+  </footer>
+
+  <script>
+    const refreshPageBtn = document.getElementById("refreshPageBtn");
+    if (refreshPageBtn) {
+      refreshPageBtn.addEventListener("click", () => {
+        window.location.reload();
+      });
+    }
+
+    const questionBank = [
+      {
+        text: "\"حضر الطلاب إلا طالبًا\" نوع الاستثناء:",
+        options: ["تام مثبت", "تام منفي", "ناقص منفي"],
+        correct: 0
+      },
+      {
+        text: "\"ما سافر المسافرون إلا مسافرًا/مسافرٌ\" نوع الاستثناء:",
+        options: ["تام مثبت", "تام منفي", "ناقص منفي"],
+        correct: 1
+      },
+      {
+        text: "\"ما نجح إلا مجتهدٌ\" إعراب \"مجتهد\":",
+        options: ["مستثنى منصوب", "مفعول به منصوب", "فاعل مرفوع"],
+        correct: 2
+      },
+      {
+        text: "\"قرأ القوم القصيدة إلا بيتًا\" حكم المستثنى:",
+        options: ["واجب النصب", "يجوز النصب والإتباع", "يعرب حسب موقعه"],
+        correct: 0
+      },
+      {
+        text: "\"ما فاز المتسابقون إلا متسابقٌ\" هذا المثال يدل على:",
+        options: ["تام مثبت", "تام منفي (على الإتباع)", "ناقص منفي"],
+        correct: 1
+      },
+      {
+        text: "\"ما بقي إلا صديقٌ\" نوع الاستثناء:",
+        options: ["تام مثبت", "تام منفي", "ناقص منفي"],
+        correct: 2
+      },
+      {
+        text: "\"انصرف الضيوف إلا ضيفًا\" نوع الاستثناء:",
+        options: ["تام مثبت", "تام منفي", "ناقص منفي"],
+        correct: 0
+      },
+      {
+        text: "\"ما قرأت الكتب إلا كتابًا/كتابٌ\" هذا المثال:",
+        options: ["تام مثبت", "تام منفي", "ناقص منفي"],
+        correct: 1
+      },
+      {
+        text: "\"ما في الفصل إلا طالبٌ\" إعراب \"طالب\":",
+        options: ["مستثنى منصوب", "اسم مجرور", "اسم مرفوع حسب الموقع"],
+        correct: 2
+      },
+      {
+        text: "\"ما حضر إلا خالدٌ\" نوع الاستثناء:",
+        options: ["تام مثبت", "تام منفي", "ناقص منفي"],
+        correct: 2
+      },
+      {
+        text: "\"عاد المسافرون إلا مسافرًا\" حكم المستثنى:",
+        options: ["واجب النصب", "يجوز النصب والإتباع", "مجرور وجوبًا"],
+        correct: 0
+      },
+      {
+        text: "\"ما وصل الركاب إلا راكبًا/راكبٌ\" أي العبارات صحيحة؟",
+        options: ["النصب فقط", "الرفع فقط", "النصب والرفع كلاهما صحيح"],
+        correct: 2
+      }
+    ];
+
+    const flipBank = [
+      {
+        front: "ما نوع الاستثناء في: حضر اللاعبون إلا لاعبًا؟",
+        back: "تام مثبت، وحكم المستثنى: واجب النصب."
+      },
+      {
+        front: "ما نوع الاستثناء في: ما حضر اللاعبون إلا لاعبًا/لاعبٌ؟",
+        back: "تام منفي، ويجوز النصب أو الإتباع."
+      },
+      {
+        front: "أكمل: ما نجح إلا مجتهدٌ",
+        back: "ناقص منفي، وكلمة مجتهد تعرب حسب الموقع (فاعل مرفوع)."
+      },
+      {
+        front: "ما حكم المستثنى في: قرأت الدرس إلا فقرةً؟",
+        back: "واجب النصب لأنه استثناء تام مثبت."
+      },
+      {
+        front: "هل يجوز الرفع في التام المنفي؟",
+        back: "نعم، يجوز النصب أو الإتباع بحسب السياق."
+      },
+      {
+        front: "ما نوع: ما بقي إلا صديقٌ؟",
+        back: "استثناء ناقص منفي."
+      },
+      {
+        front: "أداة الاستثناء الأشهر في الدروس المدرسية؟",
+        back: "إلا."
+      },
+      {
+        front: "في الناقص المنفي، كيف نعرب المستثنى؟",
+        back: "يعرب حسب موقعه في الجملة."
+      },
+      {
+        front: "حدّد: ما فاز المتسابقون إلا متسابقٌ",
+        back: "تام منفي على الإتباع."
+      },
+      {
+        front: "حدّد: انصرف الضيوف إلا ضيفًا",
+        back: "تام مثبت."
+      }
+    ];
+
+    function getDaySeed() {
+      const now = new Date();
+      const y = now.getFullYear();
+      const m = String(now.getMonth() + 1).padStart(2, "0");
+      const d = String(now.getDate()).padStart(2, "0");
+      return Number(`${y}${m}${d}`);
+    }
+
+    function getDayKey() {
+      const now = new Date();
+      const y = now.getFullYear();
+      const m = String(now.getMonth() + 1).padStart(2, "0");
+      const d = String(now.getDate()).padStart(2, "0");
+      return `${y}-${m}-${d}`;
+    }
+
+    function mulberry32(seed) {
+      let t = seed >>> 0;
+      return function () {
+        t += 0x6d2b79f5;
+        let r = Math.imul(t ^ (t >>> 15), 1 | t);
+        r ^= r + Math.imul(r ^ (r >>> 7), 61 | r);
+        return ((r ^ (r >>> 14)) >>> 0) / 4294967296;
+      };
+    }
+
+    function pickDailyQuestions(pool, count) {
+      const rng = mulberry32(getDaySeed());
+      const arr = [...pool];
+      for (let i = arr.length - 1; i > 0; i -= 1) {
+        const j = Math.floor(rng() * (i + 1));
+        [arr[i], arr[j]] = [arr[j], arr[i]];
+      }
+      return arr.slice(0, count);
+    }
+
+    function renderQuiz() {
+      const quizGrid = document.getElementById("quizGrid");
+      const dailyLabel = document.getElementById("dailyLabel");
+      const dailyQuestions = pickDailyQuestions(questionBank, 6);
+      quizGrid.innerHTML = "";
+
+      const today = new Date();
+      const dateText = today.toLocaleDateString("ar-EG", {
+        year: "numeric",
+        month: "long",
+        day: "numeric"
+      });
+      dailyLabel.textContent = `تدريبات اليوم (${dateText}): اختر الإجابة الصحيحة لكل جملة.`;
+
+      dailyQuestions.forEach((q, index) => {
+        const item = document.createElement("div");
+        item.className = "q-item";
+
+        const title = document.createElement("p");
+        title.textContent = `${index + 1}) ${q.text}`;
+
+        const select = document.createElement("select");
+        select.className = "answer";
+        select.dataset.correct = String(q.correct);
+
+        const defaultOption = document.createElement("option");
+        defaultOption.value = "";
+        defaultOption.textContent = "-- اختر --";
+        select.appendChild(defaultOption);
+
+        q.options.forEach((label, i) => {
+          const opt = document.createElement("option");
+          opt.value = String(i);
+          opt.textContent = label;
+          select.appendChild(opt);
+        });
+
+        const btn = document.createElement("button");
+        btn.className = "checkBtn";
+        btn.type = "button";
+        btn.textContent = "تحقق";
+
+        const result = document.createElement("div");
+        result.className = "result";
+        result.setAttribute("aria-live", "polite");
+
+        btn.addEventListener("click", () => {
+          const correct = select.dataset.correct;
+          if (select.value === correct) {
+            result.textContent = "إجابة صحيحة.";
+            result.style.color = "#1f7a6d";
+          } else if (select.value) {
+            result.textContent = "إجابة غير صحيحة، حاول مرة أخرى.";
+            result.style.color = "#9b2c00";
+          } else {
+            result.textContent = "اختر إجابة أولًا.";
+            result.style.color = "#005f73";
+          }
+        });
+
+        item.appendChild(title);
+        item.appendChild(select);
+        item.appendChild(btn);
+        item.appendChild(result);
+        quizGrid.appendChild(item);
+      });
+    }
+
+    function renderFlipCards() {
+      const flipGrid = document.getElementById("flipGrid");
+      const flipLabel = document.getElementById("flipLabel");
+      const dailyFlips = pickDailyQuestions(flipBank, 6);
+      flipGrid.innerHTML = "";
+      const today = new Date();
+      const dateText = today.toLocaleDateString("ar-EG", {
+        year: "numeric",
+        month: "long",
+        day: "numeric"
+      });
+      flipLabel.textContent = `بطاقات اليوم (${dateText}): اضغط على البطاقة لترى الإجابة.`;
+
+      dailyFlips.forEach((cardData) => {
+        const card = document.createElement("div");
+        card.className = "flip-card";
+        card.tabIndex = 0;
+        card.setAttribute("role", "button");
+        card.setAttribute("aria-label", "بطاقة تدريب قابلة للقلب");
+
+        const inner = document.createElement("div");
+        inner.className = "flip-inner";
+
+        const front = document.createElement("div");
+        front.className = "flip-face flip-front";
+        front.textContent = cardData.front;
+
+        const back = document.createElement("div");
+        back.className = "flip-face flip-back";
+        back.textContent = cardData.back;
+
+        inner.appendChild(front);
+        inner.appendChild(back);
+        card.appendChild(inner);
+        flipGrid.appendChild(card);
+
+        const toggleCard = () => {
+          card.classList.toggle("flipped");
+        };
+
+        card.addEventListener("click", toggleCard);
+        card.addEventListener("keydown", (e) => {
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            toggleCard();
+          }
+        });
+      });
+    }
+
+    function refreshDailyContent() {
+      renderQuiz();
+      renderFlipCards();
+    }
+
+    let currentDayKey = getDayKey();
+    refreshDailyContent();
+
+    setInterval(() => {
+      const newDayKey = getDayKey();
+      if (newDayKey !== currentDayKey) {
+        currentDayKey = newDayKey;
+        refreshDailyContent();
+      }
+    }, 60000);
+  </script>
+</body>
+</html>
